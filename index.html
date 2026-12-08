@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=shengdan.html">
+  <title>节日来信 · 互动节日祝福页</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      color: #f7efdf; background: radial-gradient(circle at 80% 15%, rgba(51,102,74,.28), transparent 34rem), linear-gradient(145deg, #081f1a, #061713 60%, #101b17);
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { width: min(560px, calc(100% - 40px)); padding: 40px 32px; text-align: center; }
+    h1 { margin: 0 0 10px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 30px; font-weight: 500; letter-spacing: .18em; }
+    p { margin: 0 0 26px; color: #b9c5ba; font-size: 13px; letter-spacing: .08em; }
+    ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    a { display: block; padding: 12px 6px; border: 1px solid rgba(231,199,127,.22); border-radius: 3px; color: #e7c77f; font-size: 13px; text-decoration: none; }
+    a:hover, a:focus-visible { border-color: rgba(231,199,127,.6); background: rgba(231,199,127,.08); }
+    @media (max-width: 420px) { ul { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>节日来信</h1>
+    <p>正在进入冬夜来信，若未自动跳转请选择节日</p>
+    <ul>
+      <li><a href="shengdan.html">圣诞 · 冬夜来信</a></li>
+      <li><a href="festival-spring.html">新春 · 岁朝来信</a></li>
+      <li><a href="festival-lantern.html">元宵 · 灯夜来信</a></li>
+      <li><a href="festival-valentine.html">情人节 · 心动来信</a></li>
+      <li><a href="festival-thanksgiving.html">感恩节 · 感谢来信</a></li>
+      <li><a href="festival-halloween.html">万圣夜 · 子夜来信</a></li>
+      <li><a href="festival-newyear.html">跨年 · 新岁来信</a></li>
+      <li><a href="festival-graduation.html">毕业 · 远行来信</a></li>
+      <li><a href="festival-birthday.html">生日 · 今日来信</a></li>
+    </ul>
+  </main>
+  <script>location.replace("shengdan.html");</script>
+</body>
+</html>
