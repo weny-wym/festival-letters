@@ -2726,6 +2726,7 @@
     // 每个节日页面独立配置：主题键、背景音乐与交互音效文件。
     window.__FESTIVAL_PAGE__ = {
       key: "spring",
+      // v6 终版音频：参数与验收基线见 docs/audio-config-v6.md；?v= 为内容哈希，替换音频时须同步更新。
       bgm: "assets/audio/bgm-spring-v6.wav?v=1ea0cd96",
       sfx: "assets/audio/sfx-spring.wav"
     };
@@ -5045,6 +5046,7 @@
         },
         spring: {
           page: "festival-spring.html", brand: "岁朝来信", brandSub: "A Spring Letter",
+          // v6 终版音频；调整音频时同步更新 ?v=、离线包与 docs/audio-config-v6.md 中的哈希。
           bgm: "assets/audio/bgm-spring-v6.wav?v=1ea0cd96", sfx: "assets/audio/sfx-spring.wav",
           cta: "点亮新春灯笼", hint: "春联与灯笼已经挂好 · 点一点场景里的小东西",
           note: "这个新春藏着 {total} 处小心思，试着找一找",
