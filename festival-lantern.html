@@ -2706,7 +2706,7 @@
     // 每个节日页面独立配置：主题键、背景音乐与交互音效文件。
     window.__FESTIVAL_PAGE__ = {
       key: "lantern",
-      bgm: "assets/audio/bgm-lantern.wav",
+      bgm: "assets/audio/bgm-lantern-v2.wav",
       sfx: "assets/audio/sfx-lantern.wav"
     };
   </script>
@@ -2848,6 +2848,7 @@
       const sfxCache = new Map();
       const sfxBroken = new Set();
       let bgmKey = "";
+      let bgmFadeTimer = null;
       let musicFileBroken = false;
       let pendingMusicResume = false;
       let lastUiSound = 0;
@@ -2856,29 +2857,45 @@
         const page = festivalPages[key] || festivalPages.christmas;
         if (!bgmPlayer || bgmKey === key) return;
         bgmKey = key;
+        clearInterval(bgmFadeTimer);
+        bgmFadeTimer = null;
         bgmPlayer.src = page.bgm;
         bgmPlayer.load();
         musicFileBroken = false;
       }
 
       function stopBgmFile() {
-        if (bgmPlayer) bgmPlayer.pause();
+        if (!bgmPlayer) return;
+        clearInterval(bgmFadeTimer);
+        bgmFadeTimer = null;
+        if (bgmPlayer.paused) return;
+        bgmFadeTimer = setInterval(() => {
+          if (bgmPlayer.paused) { clearInterval(bgmFadeTimer); bgmFadeTimer = null; return; }
+          bgmPlayer.volume = Math.max(0, bgmPlayer.volume - 0.07);
+          if (bgmPlayer.volume <= 0.001) {
+            clearInterval(bgmFadeTimer);
+            bgmFadeTimer = null;
+            bgmPlayer.pause();
+          }
+        }, 50);
       }
 
       async function startBgmFile() {
         if (!bgmPlayer || musicFileBroken) return false;
         setBgmSource(currentFestival);
+        clearInterval(bgmFadeTimer);
+        bgmFadeTimer = null;
         bgmPlayer.volume = 0;
         try {
           await bgmPlayer.play();
         } catch (error) {
           return false;
         }
-        const fadeIn = setInterval(() => {
-          if (bgmPlayer.paused) { clearInterval(fadeIn); return; }
-          bgmPlayer.volume = Math.min(0.85, bgmPlayer.volume + 0.05);
-          if (bgmPlayer.volume >= 0.85) clearInterval(fadeIn);
-        }, 80);
+        bgmFadeTimer = setInterval(() => {
+          if (bgmPlayer.paused) { clearInterval(bgmFadeTimer); bgmFadeTimer = null; return; }
+          bgmPlayer.volume = Math.min(0.85, bgmPlayer.volume + 0.04);
+          if (bgmPlayer.volume >= 0.85) { clearInterval(bgmFadeTimer); bgmFadeTimer = null; }
+        }, 60);
         return true;
       }
 
@@ -4999,7 +5016,7 @@
       const festivalPages = {
         christmas: {
           page: "shengdan.html", brand: "冬夜来信", brandSub: "A Christmas Letter",
-          bgm: "assets/audio/bgm-christmas.wav", sfx: "assets/audio/sfx-christmas.wav",
+          bgm: "assets/audio/bgm-christmas-v2.wav", sfx: "assets/audio/sfx-christmas.wav",
           cta: "拆一份圣诞惊喜", hint: "拖动旋转 · 滚轮缩放 · 点击彩球与礼物",
           note: "这个冬夜藏着 {total} 个小惊喜，试着找一找",
           wishTitle: "把心意，写进冬夜",
@@ -5008,7 +5025,7 @@
         },
         spring: {
           page: "festival-spring.html", brand: "岁朝来信", brandSub: "A Spring Letter",
-          bgm: "assets/audio/bgm-spring.wav", sfx: "assets/audio/sfx-spring.wav",
+          bgm: "assets/audio/bgm-spring-v2.wav", sfx: "assets/audio/sfx-spring.wav",
           cta: "点亮新春灯笼", hint: "春联与灯笼已经挂好 · 点一点场景里的小东西",
           note: "这个新春藏着 {total} 处小心思，试着找一找",
           wishTitle: "把团圆，写进新春",
@@ -5017,7 +5034,7 @@
         },
         lantern: {
           page: "festival-lantern.html", brand: "灯夜来信", brandSub: "A Lantern Letter",
-          bgm: "assets/audio/bgm-lantern.wav", sfx: "assets/audio/sfx-lantern.wav",
+          bgm: "assets/audio/bgm-lantern-v2.wav", sfx: "assets/audio/sfx-lantern.wav",
           cta: "提一盏花灯", hint: "花灯与月色正好 · 点一点灯下的小东西",
           note: "这个元宵藏着 {total} 处小心思，试着找一找",
           wishTitle: "把圆满，写进灯影",
@@ -5026,7 +5043,7 @@
         },
         valentine: {
           page: "festival-valentine.html", brand: "心动来信", brandSub: "A Valentine Letter",
-          bgm: "assets/audio/bgm-valentine.wav", sfx: "assets/audio/sfx-valentine.wav",
+          bgm: "assets/audio/bgm-valentine-v2.wav", sfx: "assets/audio/sfx-valentine.wav",
           cta: "收下一朵玫瑰", hint: "玫瑰与心跳都在这里 · 点一点小东西",
           note: "这个情人节藏着 {total} 处小心思，试着找一找",
           wishTitle: "把喜欢，写成一句",
@@ -5035,7 +5052,7 @@
         },
         thanksgiving: {
           page: "festival-thanksgiving.html", brand: "感谢来信", brandSub: "A Thankful Letter",
-          bgm: "assets/audio/bgm-thanksgiving.wav", sfx: "assets/audio/sfx-thanksgiving.wav",
+          bgm: "assets/audio/bgm-thanksgiving-v2.wav", sfx: "assets/audio/sfx-thanksgiving.wav",
           cta: "翻开感恩小笺", hint: "炉火与麦香都刚好 · 点一点小东西",
           note: "这个感恩节藏着 {total} 处小心思，试着找一找",
           wishTitle: "把谢谢，认真写完",
@@ -5044,7 +5061,7 @@
         },
         halloween: {
           page: "festival-halloween.html", brand: "子夜来信", brandSub: "A Midnight Letter",
-          bgm: "assets/audio/bgm-halloween.wav", sfx: "assets/audio/sfx-halloween.wav",
+          bgm: "assets/audio/bgm-halloween-v2.wav", sfx: "assets/audio/sfx-halloween.wav",
           cta: "点亮南瓜灯", hint: "南瓜灯已经点亮 · 点一点夜色里的小东西",
           note: "这个万圣夜藏着 {total} 处小心思，试着找一找",
           wishTitle: "把调皮，写进夜色",
@@ -5053,7 +5070,7 @@
         },
         newyear: {
           page: "festival-newyear.html", brand: "新岁来信", brandSub: "A New Year Letter",
-          bgm: "assets/audio/bgm-newyear.wav", sfx: "assets/audio/sfx-newyear.wav",
+          bgm: "assets/audio/bgm-newyear-v2.wav", sfx: "assets/audio/sfx-newyear.wav",
           cta: "看一场烟花", hint: "烟花与钟声正在赶来 · 点一点小东西",
           note: "这个跨年夜藏着 {total} 处小心思，试着找一找",
           wishTitle: "把期待，写进新年",
@@ -5062,7 +5079,7 @@
         },
         graduation: {
           page: "festival-graduation.html", brand: "远行来信", brandSub: "A Graduation Letter",
-          bgm: "assets/audio/bgm-graduation.wav", sfx: "assets/audio/sfx-graduation.wav",
+          bgm: "assets/audio/bgm-graduation-v2.wav", sfx: "assets/audio/sfx-graduation.wav",
           cta: "抛一次学士帽", hint: "蝉鸣与纸飞机都在这里 · 点一点小东西",
           note: "这个毕业季藏着 {total} 处小心思，试着找一找",
           wishTitle: "把告别，写成祝福",
@@ -5071,7 +5088,7 @@
         },
         birthday: {
           page: "festival-birthday.html", brand: "今日来信", brandSub: "A Birthday Letter",
-          bgm: "assets/audio/bgm-birthday.wav", sfx: "assets/audio/sfx-birthday.wav",
+          bgm: "assets/audio/bgm-birthday-v2.wav", sfx: "assets/audio/sfx-birthday.wav",
           cta: "吹灭生日蜡烛", hint: "蛋糕与蜡烛都准备好了 · 点一点小东西",
           note: "这个生日藏着 {total} 处小心思，试着找一找",
           wishTitle: "把心愿，写进今天",
