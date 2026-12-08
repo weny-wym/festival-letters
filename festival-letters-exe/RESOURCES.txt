@@ -1,0 +1,76 @@
+内嵌资源清单（72 个文件，共 15875078 字节）
+
+路径                                                           字节  MIME                     SHA-256
+----------------------------------------------------------------------------------------------------------------------------------
+DEPLOY.md                                                  1646  text/markdown; charset=utf-8 1240c1ebbdd0a7b90f793b7b112bae525b86f4a051daf94625211ea19627fd29
+assets/audio/bgm-birthday-v2.wav                        1024302  audio/wav                95d5be4e5e392475b0ebf41c3b344d5ede5483efaf25237501f692dc3f08ded0
+assets/audio/bgm-christmas-v61.wav                      1134044  audio/wav                23c74ed743491ac9a65207f2ce09b9e3598ceaeeeefa7da53df1e47371f67efd
+assets/audio/bgm-graduation-v2.wav                      1154662  audio/wav                806def0f1a73e36a7836cc0385cf4a718141e953a2d2306bad6013498bbea4f3
+assets/audio/bgm-halloween-v2.wav                       1041092  audio/wav                ea3a16f761f50d89e1b1dd27cf5e5c27dc45941ebb45db7111f71350e7432b6a
+assets/audio/bgm-lantern-v2.wav                         1134044  audio/wav                69ce1b96e4db79401a68ae475209450ec64a4bc471df4d03e9fb80bce5125808
+assets/audio/bgm-newyear-v2.wav                          992294  audio/wav                5ec8281cec17b72256a5bbeca5266d60cb6120b1c701b9064da8add3bd645f23
+assets/audio/bgm-spring-v61.wav                         1058444  audio/wav                5a8d86155978886481cc6e98c38f21db60192870cf9f9e3b5950c3cfae02a950
+assets/audio/bgm-thanksgiving-v2.wav                    1114148  audio/wav                fa055935aece48de0bc83db344955e22eb3a7b1dc1346fd81a4b3e59788a98de
+assets/audio/bgm-valentine-v2.wav                       1176044  audio/wav                663f7ae817e2c5a23a0f42e3e8ef75e4e3e3bc0ce0042d5a665e9fd980ac9c7b
+assets/audio/sfx-birthday.wav                             60846  audio/wav                7fe232d872170bd7ba60ded0cc6b533c0134ef3c28dbb3e399cb87de45332cd1
+assets/audio/sfx-christmas.wav                            54446  audio/wav                185b40db4414e5e5080a482e905542476a99fc413964a9873c9caf7e10a383e9
+assets/audio/sfx-graduation.wav                           57646  audio/wav                146d7222b48fc77a148c9b7d143227b758b560400c43e11c79735c6c874262f0
+assets/audio/sfx-halloween.wav                            64046  audio/wav                1e470a9ea11287000039280ea0ce8b770eaf63e7c69f66bb602be4604de36ae8
+assets/audio/sfx-lantern.wav                              60846  audio/wav                d7ce83ca430e6feaaa463867e69e1a05391d0edeeaff767ab75ca4a1304bf86e
+assets/audio/sfx-newyear.wav                              60846  audio/wav                63eab5087476e731866934db6d6d6de355b93acd63f3cbb6ed0cecaccaf93d7b
+assets/audio/sfx-spring.wav                               60846  audio/wav                0940f375405639f1cef3d3b2400782671dc5e4e736b283584fa4ff1939782fb7
+assets/audio/sfx-thanksgiving.wav                         57646  audio/wav                333001c987ee6aa3a11f1b1abfba99f04fc2a0f3c4593b98e5072873fe49030f
+assets/audio/sfx-valentine.wav                            57646  audio/wav                aeba6516f5152f706c5ff350685d9ab7d7ebb6c0be32805d83c97d35025209f1
+assets/favicon/birthday-16.png                              393  image/png                9dd66a30dca0c4052eb83bfd961102a1e2246c983a0c58f5e0364fe7cd5346ce
+assets/favicon/birthday-32.png                              622  image/png                a357d87b0c613c66406911ab6cf7bdaeece04ec05616ef372dcc6a729914c6e9
+assets/favicon/birthday.ico                                1053  image/x-icon             cbfae2effec7f14256b6c528288d84eac74a4e44b9a2f5c5e1c485dec2566b94
+assets/favicon/christmas-16.png                             612  image/png                f3f47135ea9358a32df6ccbfa1848a78dbced70fb177be292486e57cd98e6435
+assets/favicon/christmas-32.png                            1214  image/png                e8f94e1f9ce951e20ba7187603cb7d476e5736e185e174b9de940b140d0a268b
+assets/favicon/christmas.ico                               1864  image/x-icon             d0c042fd183b9383021cda46ecd0bf179727c6a6ab88542aea03801c756596fc
+assets/favicon/graduation-16.png                            404  image/png                a63f1f03036f889e65ed129707db5fae037c07ae6a2541ef8f8e058951509cda
+assets/favicon/graduation-32.png                            682  image/png                3bab0e394ba1402364186d28da8c59d4b9cece6104660046d54a28a104230a15
+assets/favicon/graduation.ico                              1124  image/x-icon             d73bad97d8e5a1f9e87d83f29c07e182cce8426f0b9c2d251c1ca2f23edbb17d
+assets/favicon/halloween-16.png                             477  image/png                4655ab9dd47553ec6c921c73d984ce648f106dc4c0f2accf6a0b812ea13673f2
+assets/favicon/halloween-32.png                             971  image/png                f987d8c2cbeef22f1ad1d63ead79672861e330ebf486f79ee2598995b561ba54
+assets/favicon/halloween.ico                               1486  image/x-icon             a119e8cade9a154858869cd0a72150ea49d6ecb0f7ee908da247214113dbf0ed
+assets/favicon/lantern-16.png                               544  image/png                dfa112dbe98a537dadb0308a52384bac3b59ab2f24eb20e23c4c4faadd515b1b
+assets/favicon/lantern-32.png                               957  image/png                ecb9f608eb20797e3d6f560aad6cb029be6abe26667b306538ef910ba4e15d4d
+assets/favicon/lantern.ico                                 1539  image/x-icon             2888734633eaf14844927e72ddefd6e999d0592a5863f491a54d4b496d6fa641
+assets/favicon/newyear-16.png                               420  image/png                db044cf4647ea8eae19762c8801ac3762b98b40205631809fabe47cea422df5d
+assets/favicon/newyear-32.png                               734  image/png                b580d9e1a259400df48b192000eb8a70465580b22f68c90b653117cc705a82e5
+assets/favicon/newyear.ico                                 1192  image/x-icon             f21eff5b35e6529ca67fc8879763e2d52505f02ec40c077609d2aa0df8f3462a
+assets/favicon/spring-16.png                                542  image/png                afdbb99cadbfbcea205aa0051a44912ed5df68174422c01a0c7c7488fc8f54a1
+assets/favicon/spring-32.png                               1062  image/png                eda734a5d7d98384b64f2b34b195870a7fc14324f2fa37d3fbc84d40c808f840
+assets/favicon/spring.ico                                  1642  image/x-icon             1545da0b69e55b43b47bfc240a50502511dea2be255bbcf1fcf209de97a247d1
+assets/favicon/thanksgiving-16.png                          456  image/png                4c66c272ff562bb19325e895a16bcd85dafc5e8936c2d43935b39cd005fc9dfa
+assets/favicon/thanksgiving-32.png                          840  image/png                41f7dec8c833118847cb94d3d458a4d0da6ead557095713abdb7db4cc6769826
+assets/favicon/thanksgiving.ico                            1334  image/x-icon             3d98ca7bf09a688a2a1463232c3e3695bc51b7c7407d5fb9d6b332b369623ae8
+assets/favicon/valentine-16.png                             634  image/png                c639ee85f6f8ec3609ae62fffd173efa5c2a815e1e09fa6d52e746f0c39a62bf
+assets/favicon/valentine-32.png                            1133  image/png                ae54506059100a1d4a22132a1e14549e3dc6ea1d0fdc4ca6ffb0aad1a36a801a
+assets/favicon/valentine.ico                               1805  image/x-icon             df44365ee303392b81185172a80131024b986ffbe23178060085084750982d2e
+assets/og/birthday-og.png                                316120  image/png                333dffba43a277c1567ae8c0fbe013ef9f3c3f1c00d46ed292b2fd633a73c35e
+assets/og/christmas-og.png                               356066  image/png                5099945984d90dfb1c17bac4d59d131e833123a85cdd7016c2b37879e9adec82
+assets/og/graduation-og.png                              330929  image/png                3542b80063094dbe2917104ab6d11720880a2402a136bdd7987ba006e6630467
+assets/og/halloween-og.png                               327462  image/png                c81eddecf4789fdcb5cb090a2d7cc535766f459a0310a3809ff328a2ff12d8bf
+assets/og/lantern-og.png                                 332451  image/png                651a9d539be9c42f795d5433d32a4bde477a8dd9dd3cf4a68006e6caaf056b90
+assets/og/newyear-og.png                                 309781  image/png                ec1c6a80e1990b7ae2e71d634410229635e21d7661a677a8464ae34137106eb9
+assets/og/spring-og.png                                  332775  image/png                95caa318c77f75077a35f3f00e369a19d944c2ba31a386aa21c28e966b6f26a3
+assets/og/thanksgiving-og.png                            336758  image/png                2ed3242de7d94720056a19423086cce4d06f435f7773ebe5bc62df9d46c36b9c
+assets/og/valentine-og.png                               329729  image/png                1506bc0cee077307cc85ee44ce5572e20d6aec7a00b1aa40a0502dc77cbbe3d2
+docs/audio-acceptance-report-v61.md                        6832  text/markdown; charset=utf-8 a965af5c43067dbff1ef967bf69087724a47a6a228adea2cf5be496db46f4a02
+docs/audio-change-report-20261208-v4.md                    8823  text/markdown; charset=utf-8 6f865b308da16c251ed58d7df93c3ccd64c6cf014deb6e5b7b6710c80cad4bf8
+docs/audio-change-report-20261208.md                      13432  text/markdown; charset=utf-8 b95d0fa252b270a402e507190979e4aef7cae3117d4da3fa5e926f21a70f9cdc
+docs/audio-config-v6.md                                   30037  text/markdown; charset=utf-8 15ce5ab163dbe7651cbc14d2c166df247c0550b9eb90069c95692c08b0a40b45
+docs/audio-perceptual-evaluation-v6.md                    15051  text/markdown; charset=utf-8 2ee2b5e4f6ffd57e2608675321670302ad62ea7a86dd34d8c089c1044579297c
+docs/audio-tuning-report-20261208.html                    61480  text/html; charset=utf-8 84cca77647e6919e84d8c1cb13d19573a48c1168d2b3cb72ad0d0af3e7c38d79
+docs/audio-tuning-report-v6.md                             8288  text/markdown; charset=utf-8 3d1cc0faeaac56b2a0c9c396cb307298363f48259f37419a2d834b77bde3e236
+festival-birthday.html                                   263472  text/html; charset=utf-8 a38037f330845d9c455d45f7f24b266893e6bd3ca31bb616dea5840657ca55da
+festival-graduation.html                                 262916  text/html; charset=utf-8 a43aa2da71b6cb5def2c96ccd58e48f89f41e4d2881af07c3eaa730764887540
+festival-halloween.html                                  262721  text/html; charset=utf-8 759ef0af85acae5486b16171d1aab872a52674a605a338bab06a1340b3586fe0
+festival-lantern.html                                    262973  text/html; charset=utf-8 1e485fa67392ed2bef9f1ba11e66b4b07fd520af104fd946f0d303874942f3fe
+festival-newyear.html                                    262966  text/html; charset=utf-8 e6a9acc4362fa45725f60a57944695d2cbda5aebdf7beceee564dd68ae9a589f
+festival-spring.html                                     264733  text/html; charset=utf-8 fa25d8b0ffccc5cc167ba170b3e1a1c03ae21a291e73cdb5289bb9dc1e9d952c
+festival-thanksgiving.html                               262660  text/html; charset=utf-8 752be29df3b7aab2e59ea43bc439a8f61d0c2f3725e68a5e9f8575b533043ab1
+festival-valentine.html                                  262215  text/html; charset=utf-8 1fbcc79f8a3b45e22bdb94b5c235f1b6d2bdf45af9dbd7b9351050fd52447b17
+index.html                                                 2385  text/html; charset=utf-8 afd85a0781bbf363678a4e6037177eb9f5df41f956e516f4df99704835ed9c15
+shengdan.html                                            260753  text/html; charset=utf-8 55834f060387aa7b81611a643162b22fdb1f073b7933b4a75c703248e43fd88c
