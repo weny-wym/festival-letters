@@ -131,8 +131,7 @@ function startServer() {
       await page.waitForTimeout(600);
       const star3 = page.locator('.postcard-star').nth(2);
       await star3.scrollIntoViewIfNeeded();
-      const box = await star3.boundingBox();
-      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await star3.tap();
       await page.waitForTimeout(520);
       const s = await page.evaluate(() => ({ states: window.postcardStars.getState(), starred: document.querySelectorAll('.postcard-star.is-starred').length }));
       ok(s.states[2] === 'done' && s.starred === 1, `触摸后完成态: states=${s.states.join(',')} starred=${s.starred}`);
@@ -153,6 +152,44 @@ function startServer() {
       const after = await page.evaluate(() => document.getElementById('discoveryText').textContent);
       const stampOk = await page.evaluate(() => { const r = document.getElementById('stampButton').getBoundingClientRect(); return r.width > 0 && r.height > 0; });
       ok(stampOk && before !== after, `邮票仍可点击并计数: "${before}" -> "${after}"`);
+      await ctx.close();
+    }
+
+    // —— 用例 5：粒子爆炸特效 ——
+    console.log('\n[5] 粒子爆炸：数量 / 配色 / 时长 / 并发与清理');
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const page = await ctx.newPage();
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(e.message));
+      await page.goto(`${base}/festival-newyear.html`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForTimeout(600);
+
+      await page.locator('.postcard-star').first().click({ position: { x: 3, y: 3 } });
+      const info = await page.evaluate(() => {
+        const burst = document.querySelector('.star-burst');
+        if (!burst) return { exists: false };
+        const ps = Array.from(burst.querySelectorAll('i'));
+        const colors = Array.from(new Set(ps.map((p) => getComputedStyle(p).backgroundColor)));
+        const durs = Array.from(new Set(ps.map((p) => getComputedStyle(p).animationDuration)));
+        const r = burst.getBoundingClientRect();
+        return { exists: true, count: ps.length, colors, durs, x: Math.round(r.left), y: Math.round(r.top), pe: getComputedStyle(burst).pointerEvents };
+      });
+      ok(info.exists && info.count >= 15 && info.count <= 25, `粒子数量 15-25: ${info.count}`);
+      ok(info.colors.length >= 3, `配色种类 >=3（金/黄/浅白）: ${info.colors.join(' | ')}`);
+      ok(info.durs.every((d) => parseFloat(d) >= 0.6 && parseFloat(d) <= 1.0), `动画时长 0.6-1s: ${info.durs.join(',')}`);
+      ok(info.pe === 'none', `粒子层不拦截事件: ${info.pe}`);
+
+      // 连续快速点击 10 次
+      for (let i = 0; i < 10; i++) {
+        await page.locator('.postcard-star').nth(i % 6).click({ position: { x: 3, y: 3 }, force: true });
+      }
+      const concurrent = await page.evaluate(() => document.querySelectorAll('.star-burst').length);
+      ok(concurrent <= 4, `并发上限 <=4: 实际 ${concurrent}`);
+      await page.waitForTimeout(1300);
+      const leftover = await page.evaluate(() => document.querySelectorAll('.star-burst').length);
+      ok(leftover === 0, `1s 后全部释放无泄漏: 残留 ${leftover}`);
+      ok(errs.length === 0, `无运行时错误: ${errs.length}`);
       await ctx.close();
     }
   } finally {

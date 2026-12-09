@@ -1091,6 +1091,35 @@
       0% { opacity: 0.7; transform: scale(0.4); }
       100% { opacity: 0; transform: scale(2.6); }
     }
+    /* 点击星星的粒子爆炸：固定定位在点击点，纯装饰、不接收事件。 */
+    .star-burst {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .star-burst i {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--p-size, 5px);
+      height: var(--p-size, 5px);
+      border-radius: 50%;
+      background: var(--p-color, #f6c96a);
+      box-shadow: 0 0 6px var(--p-color, #f6c96a);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: starBurstFly var(--p-dur, 800ms) cubic-bezier(.16, .84, .44, 1) forwards;
+      animation-delay: var(--p-delay, 0ms);
+    }
+    @keyframes starBurstFly {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 1; }
+      60% { opacity: 0.9; }
+      100% { transform: translate(calc(-50% + var(--p-x, 0px)), calc(-50% + var(--p-y, 0px))) scale(0.15); opacity: 0; }
+    }
     .postcard[data-scene="journey"] {
       --scene-accent: rgba(64,98,86,0.24);
       --scene-ink: #40654f;
@@ -8205,6 +8234,45 @@
         if (typeof api.onStarClick !== "function") api.onStarClick = null;
         api.getState = () => Array.from(layer.querySelectorAll(".postcard-star")).map((s) => s.dataset.state);
         const PRESS_MS = 460;
+        // 粒子爆炸：最多同时保留 4 组，超出时立即释放最旧的一组，避免快速连点造成堆积。
+        const MAX_BURSTS = 4;
+        const activeBursts = [];
+        const spawnStarBurst = (x, y, star) => {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const ink = (getComputedStyle(star).getPropertyValue("--scene-ink") || "").trim();
+          const palette = [ink || "#c9a227", "#f6c96a", "#ffe6a3", "#fffaf0"];
+          while (activeBursts.length >= MAX_BURSTS) {
+            const old = activeBursts.shift();
+            if (old) old.remove();
+          }
+          const burst = document.createElement("div");
+          burst.className = "star-burst";
+          burst.style.left = `${x}px`;
+          burst.style.top = `${y}px`;
+          const COUNT = 18;
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < COUNT; i++) {
+            const p = document.createElement("i");
+            const angle = (Math.PI * 2 * i) / COUNT + (Math.random() - 0.5) * 0.6;
+            const speed = 34 + Math.random() * 72;
+            const gravity = 18 + Math.random() * 26;
+            p.style.setProperty("--p-x", `${Math.cos(angle) * speed}px`);
+            p.style.setProperty("--p-y", `${Math.sin(angle) * speed + gravity}px`);
+            p.style.setProperty("--p-size", `${3 + Math.random() * 4}px`);
+            p.style.setProperty("--p-color", palette[i % palette.length]);
+            p.style.setProperty("--p-dur", `${700 + Math.random() * 200}ms`);
+            p.style.setProperty("--p-delay", `${Math.random() * 60}ms`);
+            frag.appendChild(p);
+          }
+          burst.appendChild(frag);
+          document.body.appendChild(burst);
+          activeBursts.push(burst);
+          setTimeout(() => {
+            burst.remove();
+            const idx = activeBursts.indexOf(burst);
+            if (idx > -1) activeBursts.splice(idx, 1);
+          }, 1000);
+        };
         [
           [5, 12, 9, 0],
           [8, 46, 6, 1.4],
@@ -8226,6 +8294,11 @@
           star.style.setProperty("--twinkle-delay", `${delay}s`);
           star.addEventListener("click", (event) => {
             event.stopPropagation();
+            // 键盘触发（无坐标）时以星星中心作为爆炸点
+            const rect = star.getBoundingClientRect();
+            const burstX = event.clientX || rect.left + rect.width / 2;
+            const burstY = event.clientY || rect.top + rect.height / 2;
+            spawnStarBurst(burstX, burstY, star);
             // 未点击 → 点击中
             star.classList.remove("is-pressed");
             void star.offsetWidth;
