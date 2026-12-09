@@ -1018,6 +1018,31 @@
       transition: border-color 400ms ease, box-shadow 400ms ease;
     }
     .postcard.changed { animation: cardChange 400ms var(--ease-out); }
+    /* 信封装饰星：位于纸张背景之上、文字之下的纯装饰层，随主题墨色变化。 */
+    .postcard-stars {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .postcard-star {
+      position: absolute;
+      width: var(--star-size, 10px);
+      height: var(--star-size, 10px);
+      background: var(--scene-ink);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      opacity: 0.26;
+      rotate: -8deg;
+      animation: postcardStarTwinkle 4.2s ease-in-out infinite;
+      will-change: opacity, scale;
+    }
+    .postcard-star:nth-child(2n) { rotate: 14deg; }
+    .postcard-star:nth-child(3n) { rotate: -20deg; }
+    @keyframes postcardStarTwinkle {
+      0%, 100% { opacity: 0.2; scale: 0.92; }
+      50% { opacity: 0.52; scale: 1.08; }
+    }
     .postcard[data-scene="journey"] {
       --scene-accent: rgba(64,98,86,0.24);
       --scene-ink: #40654f;
@@ -8126,6 +8151,32 @@
 
       const PAGE_CONFIG = window.__FESTIVAL_PAGE__ || { key: "christmas" };
       applyFestival(festivalMeta[PAGE_CONFIG.key] ? PAGE_CONFIG.key : "christmas", true);
+
+      // 信封装饰星：纯装饰层，颜色随主题墨色自动变化，不参与任何交互。
+      (function decoratePostcardStars() {
+        const postcard = $("#postcard");
+        if (!postcard || postcard.querySelector(".postcard-stars")) return;
+        const layer = document.createElement("div");
+        layer.className = "postcard-stars";
+        layer.setAttribute("aria-hidden", "true");
+        [
+          [5, 12, 9, 0],
+          [8, 46, 6, 1.4],
+          [4, 86, 10, 2.2],
+          [50, 5, 7, 0.8],
+          [72, 92, 8, 1.8],
+          [92, 70, 6, 2.6]
+        ].forEach(([x, y, size, delay]) => {
+          const star = document.createElement("i");
+          star.className = "postcard-star";
+          star.style.left = `${x}%`;
+          star.style.top = `${y}%`;
+          star.style.setProperty("--star-size", `${size}px`);
+          star.style.animationDelay = `${delay}s`;
+          layer.appendChild(star);
+        });
+        postcard.appendChild(layer);
+      })();
 
       // 页面淡入：与切换幕布配合，形成跨页面平滑过渡。
       const pageVeil = $("#pageVeil");
