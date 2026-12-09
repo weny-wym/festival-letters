@@ -1385,24 +1385,27 @@
       opacity: 0;
       color: var(--fest-accent);
       animation: festFall var(--duration, 12s) linear var(--delay, 0s) infinite;
-      will-change: translate, opacity, transform;
+      scale: var(--base-scale, 1);
+      will-change: translate, opacity, transform, scale;
       pointer-events: none;
       cursor: default;
       touch-action: manipulation;
-      transition: transform 140ms var(--ease-out), filter 140ms var(--ease-out);
+      transition: scale 200ms cubic-bezier(.22, .61, .36, 1), filter 200ms ease-out;
     }
-    .fest-item.is-edge-hot {
-      transform: scale(1.06);
-      filter: brightness(1.18) drop-shadow(0 0 6px currentColor);
+    /* 悬停/键盘聚焦高亮：放大 + 主题光晕 + 提亮 + 抬升层级，深色与浅色背景均清晰可辨。 */
+    .fest-item.is-edge-hot,
+    .fest-item:focus-visible {
+      scale: calc(var(--base-scale, 1) * 1.4);
+      z-index: 3;
+      filter:
+        brightness(1.25) saturate(1.25)
+        drop-shadow(0 0 5px var(--fest-accent))
+        drop-shadow(0 0 14px var(--fest-accent))
+        drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
     }
     .fest-item:active {
-      transform: scale(0.92);
+      scale: calc(var(--base-scale, 1) * 0.92);
       filter: brightness(1.35) drop-shadow(0 0 8px currentColor);
-    }
-    .fest-item:hover,
-    .fest-item:focus-visible {
-      transform: scale(1.06);
-      filter: brightness(1.18) drop-shadow(0 0 6px currentColor);
     }
     .fest-item:focus-visible { outline: 2px solid var(--fest-accent); outline-offset: 2px; }
     .corner-item:active {
@@ -7566,7 +7569,7 @@
             item.style.setProperty("--duration", `${duration.toFixed(2)}s`);
             item.style.setProperty("--delay", `${(-Math.random() * duration).toFixed(2)}s`);
             item.style.setProperty("--drift", `${((Math.random() - 0.5) * 90).toFixed(1)}px`);
-            item.style.scale = (0.7 + Math.random() * 0.7).toFixed(2);
+            item.style.setProperty("--base-scale", (0.7 + Math.random() * 0.7).toFixed(2));
             if (type === "firework") {
               item.style.left = `${8 + Math.random() * 84}%`;
               item.style.top = `${6 + Math.random() * 44}%`;
@@ -8019,34 +8022,22 @@
         });
       }
 
-      // 漂浮装饰挂件（固定在内容下层）：仅视口边缘带 + 挂件外环 + 未被内容遮挡时响应；
-      // 挂件中心主体与页面中央区域一律不响应，避免遮挡页面交互。
-      const FEST_EDGE_BAND = () => Math.min(140, Math.max(72, window.innerWidth * 0.12));
-      const FEST_RING_INNER = 0.5;
-      const FEST_RING_OUTER = 1.02;
-
-      function inFestivalEdgeBand(x, y) {
-        const b = FEST_EDGE_BAND();
-        return x <= b || y <= b || x >= window.innerWidth - b || y >= window.innerHeight - b;
-      }
-
-      function festItemRingDistance(item, x, y) {
-        const r = item.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0) return Infinity;
-        const nx = (x - (r.left + r.width / 2)) / (r.width / 2);
-        const ny = (y - (r.top + r.height / 2)) / (r.height / 2);
-        return Math.hypot(nx, ny);
-      }
+      // 漂浮装饰挂件（固定在内容下层）：点击或悬停到最近的挂件即可发现，
+      // 挂件外再给 20px 容差便于点中小挂件；落点若压在真实控件上则让位，避免遮挡页面交互。
+      const FEST_HIT_PADDING = 20;
 
       function pickFestItemAt(x, y) {
         let best = null;
-        let bestDist = Infinity;
+        let bestGap = Infinity;
         $$(".fest-item").forEach((item) => {
-          const n = festItemRingDistance(item, x, y);
-          if (n < FEST_RING_INNER || n > FEST_RING_OUTER) return;
           const r = item.getBoundingClientRect();
-          const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
-          if (d < bestDist) { bestDist = d; best = item; }
+          if (r.width <= 0 || r.height <= 0) return;
+          // 命中半径取布局尺寸 × 随机基准缩放，忽略 hover 放大，避免高亮后半径变大来回抖动。
+          const baseScale = parseFloat(item.style.getPropertyValue("--base-scale")) || 1;
+          const base = Math.max(item.offsetWidth, item.offsetHeight) * baseScale;
+          const half = base / 2;
+          const gap = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) - half;
+          if (gap <= FEST_HIT_PADDING && gap < bestGap) { bestGap = gap; best = item; }
         });
         return best;
       }
@@ -8092,19 +8083,22 @@
         });
       }
 
-      // 指针点击：边缘带 + 外环 + 未遮挡 三重判定后派发。
+      // 指针点击：命中最近且尚未收集的挂件才触发；已收集的挂件与真实控件都让位给页面。
       document.addEventListener("click", (event) => {
         if (currentFestival === "christmas") return;
         const x = event.clientX;
         const y = event.clientY;
         if (!x && !y) return; // 键盘合成 click
-        if (!inFestivalEdgeBand(x, y)) return;
-        if (event.target.closest && event.target.closest("button, a, input, textarea, select, label, [role='button']")) return;
         const item = pickFestItemAt(x, y);
-        if (item) activateFestItem(item);
+        if (!item) return;
+        if (event.target.closest && event.target.closest("button, a, input, textarea, select, label")) return;
+        const type = Array.from(item.classList).find((c) => c.startsWith("fest-") && c !== "fest-item")?.slice(5);
+        if (!type || discoveries.has(`fest-${currentFestival}-${type}`)) return;
+        event.stopPropagation();
+        activateFestItem(item);
       }, true);
 
-      // 外环悬浮高亮：不接管指针，仅在视觉上给出反馈。
+      // 挂件悬浮高亮：不接管指针，仅在视觉上给出反馈，帮助定位。
       let festHoverRaf = 0;
       document.addEventListener("pointermove", (event) => {
         if (currentFestival === "christmas" || festHoverRaf) return;
@@ -8112,7 +8106,12 @@
         const y = event.clientY;
         festHoverRaf = requestAnimationFrame(() => {
           festHoverRaf = 0;
-          const hot = inFestivalEdgeBand(x, y) ? pickFestItemAt(x, y) : null;
+          let hot = pickFestItemAt(x, y);
+          if (hot) {
+            // 只高亮尚未收集的挂件，与点击行为保持一致。
+            const type = Array.from(hot.classList).find((c) => c.startsWith("fest-") && c !== "fest-item")?.slice(5);
+            if (!type || discoveries.has(`fest-${currentFestival}-${type}`)) hot = null;
+          }
           $$(".fest-item.is-edge-hot").forEach((el) => { if (el !== hot) el.classList.remove("is-edge-hot"); });
           if (hot) hot.classList.add("is-edge-hot");
         });
