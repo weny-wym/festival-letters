@@ -2103,8 +2103,7 @@
     body:not([data-festival="christmas"]) #snowButton { display: none !important; }
     body:not([data-festival="christmas"]) #openFirstGift svg { display: none; }
     body:not([data-festival="christmas"]) .moon { display: none; }
-    body:not([data-festival="christmas"]) #stampButton { display: none !important; }
-    body:not([data-festival="christmas"]) #footerSecret { display: none !important; }
+    body:not([data-festival="christmas"]) .scene-wrapper { perspective: 1200px; }
     body:not([data-festival="christmas"]) .theme-hero:hover,
     body:not([data-festival="christmas"]) .theme-hero:focus-visible { filter: brightness(1.04); }
     body:not([data-festival="christmas"]) .theme-hero:focus-visible { outline: 2px solid var(--fest-accent); outline-offset: 4px; }
@@ -2136,6 +2135,10 @@
       width: min(430px, 92%);
       aspect-ratio: 1 / 1;
       place-items: center;
+      transform-style: preserve-3d;
+      transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0);
+      transition: transform 240ms cubic-bezier(.2, .7, .2, 1);
+      will-change: transform;
     }
     .th-stage::before {
       content: "";
@@ -2144,8 +2147,31 @@
       z-index: -1;
       border-radius: 50%;
       background: radial-gradient(circle, var(--fest-tint), transparent 66%);
+      filter: blur(2px);
     }
-    .th-stage svg { width: 100%; height: 100%; overflow: visible; }
+    .th-stage::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 21%;
+      width: 54%;
+      height: 9%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 68%);
+      filter: blur(8px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .th-stage svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform-origin: 50% 62%;
+      animation: thStageBreathe 15s ease-in-out infinite;
+      filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.5)) drop-shadow(0 3px 7px rgba(0, 0, 0, 0.35));
+      will-change: transform;
+    }
     .th-caption {
       position: absolute;
       bottom: -30px;
@@ -2160,15 +2186,19 @@
       text-align: center;
       transform: translateX(-50%);
     }
-    .th-float, .th-sway, .th-pulse, .th-twinkle { transform-box: fill-box; transform-origin: center; }
-    .th-float { animation: thFloat 7s ease-in-out infinite; }
-    .th-sway { animation: thSway 5.4s ease-in-out infinite; }
-    .th-pulse { animation: thPulse 3.8s ease-in-out infinite; }
-    .th-twinkle { animation: thTwinkle 2.8s ease-in-out infinite; }
-    @keyframes thFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .th-float, .th-sway, .th-pulse, .th-twinkle { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+    .th-float { animation: thFloat 6.5s cubic-bezier(.45, .05, .55, .95) infinite; }
+    .th-sway { animation: thSway 5.6s cubic-bezier(.45, .05, .55, .95) infinite; }
+    .th-pulse { animation: thPulse 4s cubic-bezier(.45, .05, .55, .95) infinite; }
+    .th-twinkle { animation: thTwinkle 2.9s cubic-bezier(.4, .1, .6, .9) infinite; }
+    @keyframes thStageBreathe {
+      0%, 100% { transform: rotateX(-2.5deg) rotateY(-2deg) scale(0.992); }
+      50% { transform: rotateX(2deg) rotateY(2.5deg) scale(1.012); }
+    }
+    @keyframes thFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(1.2deg); } }
     @keyframes thSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-    @keyframes thPulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.05); opacity: 1; } }
-    @keyframes thTwinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    @keyframes thPulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes thTwinkle { 0%, 100% { opacity: 0.25; transform: scale(0.86); } 50% { opacity: 1; transform: scale(1.12); } }
 
     .corner-section { position: relative; padding: 18px clamp(20px, 5vw, 72px) 88px; }
     .corner-grid {
@@ -4667,7 +4697,8 @@
           count: 18,
           subtle: true
         });
-        showToast("冬夜回信：愿你被爱，也记得好好爱自己。");
+        const footerLine = ($("#footerSecret")?.textContent || "").trim();
+        showToast(footerLine ? `回信：${footerLine}` : "愿你被爱，也记得好好爱自己。");
       });
 
       const treeScene = $("#treeScene");
@@ -4683,18 +4714,26 @@
       // 只在精细指针设备上启用轻微视差。
       const sceneWrapper = $("#sceneWrapper");
       if (window.matchMedia("(pointer: fine)").matches) {
+        const applyParallax = (nx, ny) => {
+          const treeWrap = $("#treeWrap");
+          if (treeWrap) {
+            treeWrap.style.setProperty("--shift-x", `${nx * 7}px`);
+            treeWrap.style.setProperty("--shift-y", `${ny * 5}px`);
+          }
+          const thStage = document.querySelector(".th-stage");
+          if (thStage) {
+            thStage.style.setProperty("--shift-x", `${nx * 10}px`);
+            thStage.style.setProperty("--shift-y", `${ny * 7}px`);
+          }
+        };
         sceneWrapper.addEventListener("pointermove", (event) => {
           if (reducedMotion.matches) return;
           const rect = sceneWrapper.getBoundingClientRect();
           const x = (event.clientX - rect.left) / rect.width - .5;
           const y = (event.clientY - rect.top) / rect.height - .5;
-          $("#treeWrap").style.setProperty("--shift-x", `${x * 7}px`);
-          $("#treeWrap").style.setProperty("--shift-y", `${y * 5}px`);
+          applyParallax(x, y);
         });
-        sceneWrapper.addEventListener("pointerleave", () => {
-          $("#treeWrap").style.setProperty("--shift-x", "0px");
-          $("#treeWrap").style.setProperty("--shift-y", "0px");
-        });
+        sceneWrapper.addEventListener("pointerleave", () => { applyParallax(0, 0); });
       }
 
       const giftDialog = $("#giftDialog");
@@ -7081,6 +7120,7 @@
           kicker: "The Christmas Post Office",
           intro: "有些祝福值得被认真写下。选一种语气，寄出一张只属于你们的圣诞明信片。",
           cardKicker: "A LETTER FROM WINTER",
+          footerLine: "愿你有热可可，有暖灯，也有想见的人。",
           sparkle: "ribbon", layer: [], sound: null, ambient: "snow"
         },
         spring: {
@@ -7088,6 +7128,7 @@
           kicker: "The Spring Letter Office",
           intro: "把新年的第一句祝福，写进红火的春意里。愿它比爆竹更早抵达。",
           cardKicker: "A LETTER FOR THE NEW YEAR",
+          footerLine: "愿你有团圆的桌，有说不完的话，也有等你回家的人。",
           sparkle: "ribbon", layer: [["lantern", 5], ["envelope", 9]], ambient: "petal",
           sound: { notes: [523.25, 587.33, 783.99, 1046.5], type: "triangle", volume: 0.024 }
         },
@@ -7096,6 +7137,7 @@
           kicker: "The Lantern Letter Office",
           intro: "灯火与月色都正好。把一句甜甜的祝福，挂进今夜的灯影里。",
           cardKicker: "A NOTE UNDER THE LANTERNS",
+          footerLine: "愿你有灯可看，有月可赏，也有想你的人在身旁。",
           sparkle: "blessing", layer: [["lantern", 11]], ambient: "lantern",
           sound: { notes: [659.25, 783.99, 987.77, 1174.66], type: "sine", volume: 0.022 }
         },
@@ -7104,6 +7146,7 @@
           kicker: "The Valentine Letter Office",
           intro: "喜欢要说出口，也要写下来。选一句心意，让它替你把话说软。",
           cardKicker: "A LETTER FULL OF HEART",
+          footerLine: "愿你有心动的人，有说出口的喜欢，也有被温柔接住的瞬间。",
           sparkle: "blessing", layer: [["heart", 13]], ambient: "heart",
           sound: { notes: [783.99, 987.77, 1174.66, 1318.51], type: "sine", volume: 0.022 }
         },
@@ -7112,6 +7155,7 @@
           kicker: "The Thankful Letter Office",
           intro: "那些没说出口的谢谢，今天可以慢慢写完。愿善意都有回声。",
           cardKicker: "A LETTER OF THANKS",
+          footerLine: "愿你有想感谢的人，有热乎的饭，也有被善意包围的一天。",
           sparkle: "starlight", layer: [["leaf", 13]], ambient: "leaf",
           sound: { notes: [392, 493.88, 587.33, 783.99], type: "triangle", volume: 0.022 }
         },
@@ -7120,6 +7164,7 @@
           kicker: "The Midnight Letter Office",
           intro: "南瓜灯亮起，面具戴好。今夜的祝福可以有点调皮，也可以很温柔。",
           cardKicker: "A LETTER AFTER DARK",
+          footerLine: "愿你有糖吃，有胆玩，也有人陪你把今夜过得有趣。",
           sparkle: "silver", layer: [["bat", 7], ["orb", 8]], ambient: "ember",
           sound: { notes: [220, 261.63, 311.13, 207.65], type: "sawtooth", volume: 0.012 }
         },
@@ -7128,6 +7173,7 @@
           kicker: "The New Year Letter Office",
           intro: "旧的一页即将翻过。把想说的话写在钟声之前，让它随烟花升空。",
           cardKicker: "A LETTER TO THE NEW YEAR",
+          footerLine: "愿你有盼头，有热饮，也有陪你倒数到零点的人。",
           sparkle: "starlight", layer: [["firework", 5], ["orb", 7]], ambient: "firework",
           sound: { notes: [523.25, 659.25, 783.99, 1046.5, 1318.51], type: "triangle", volume: 0.022 }
         },
@@ -7136,6 +7182,7 @@
           kicker: "The Graduation Letter Office",
           intro: "夏天把少年送往远方。写一封信，替这段并肩的日子留个签名。",
           cardKicker: "A LETTER BEFORE WE GO",
+          footerLine: "愿你有想去的远方，有并肩的朋友，也有归来时仍在的灯火。",
           sparkle: "snow", layer: [["plane", 9]], ambient: "plane",
           sound: { notes: [659.25, 880, 1046.5, 1318.51], type: "sine", volume: 0.022 }
         },
@@ -7144,6 +7191,7 @@
           kicker: "The Birthday Letter Office",
           intro: "又长大一岁，值得被认真庆祝。把祝福折好，连同蜡烛一起点亮。",
           cardKicker: "A LETTER FOR YOUR DAY",
+          footerLine: "愿你有蛋糕，有蜡烛，也有把你放在心上的人。",
           sparkle: "ribbon", layer: [["balloon", 8], ["confetti", 10]], ambient: "confetti",
           sound: { notes: [783.99, 987.77, 1174.66, 1567.98], type: "triangle", volume: 0.022 }
         }
@@ -7650,13 +7698,18 @@
           footerHome.setAttribute("href", key === "christmas" ? "#christmas" : "shengdan.html");
         }
 
+        const stampLabel = document.querySelector("#stampButton small");
+        if (stampLabel) stampLabel.textContent = key === "christmas" ? "NOËL" : (meta.mark || "★");
+        const footerSecret = $("#footerSecret");
+        if (footerSecret) footerSecret.textContent = meta.footerLine || "愿你有热可可，有暖灯，也有想见的人。";
+
         setBgmSource(key);
         buildFestivalLayer(key);
         const ambientKey = meta.ambient === "snow" ? null : meta.ambient;
         if (ambientKey) startAmbient(ambientKey); else clearAmbient();
-        if (silent) return;
         const wish = composeWish();
         updateCard(wish.name, wish.message, wish.scene);
+        if (silent) return;
         playUiSound(true);
         showToast(`已切换到「${meta.name}」主题，背景、文案与音效都换好了。`);
         if (!reducedMotion.matches) {
